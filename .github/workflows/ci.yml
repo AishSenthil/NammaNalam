@@ -7,6 +7,11 @@ on:
     branches: [main, master]
   workflow_dispatch:
 
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -49,7 +54,66 @@ jobs:
       - name: Run all Playwright tests with coverage (Desktop Chrome, Pixel 7, iPhone 14)
         run: npm run test:coverage
 
-      - name: Upload Playwright HTML report
+      - name: Write coverage summary to workflow summary
+        if: always()
+        run: |
+          node -e '
+          const fs = require("fs");
+          const out = ["## Namma Nalam Test & Coverage Summary", ""];
+          if (fs.existsSync("coverage/coverage-summary.json")) {
+            const sum = JSON.parse(fs.readFileSync("coverage/coverage-summary.json", "utf8")).total;
+            out.push("| Metric | Covered | Total | Coverage |");
+            out.push("| --- | ---: | ---: | ---: |");
+            for (const key of ["statements", "branches", "functions", "lines"]) {
+              const m = sum[key];
+              out.push(`| ${key[0].toUpperCase() + key.slice(1)} | ${m.covered} | ${m.total} | **${m.pct}%** |`);
+            }
+          } else {
+            out.push("_Coverage summary not generated._");
+          }
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, out.join("\n") + "\n");
+          '
+
+      - name: Prepare combined GitHub Pages report bundle
+        if: always()
+        run: |
+          mkdir -p _pages-site/playwright-report _pages-site/coverage
+          if [ -d playwright-report ]; then cp -r playwright-report/* _pages-site/playwright-report/ 2>/dev/null || true; fi
+          if [ -d coverage ]; then cp -r coverage/* _pages-site/coverage/ 2>/dev/null || true; fi
+          cat > _pages-site/index.html << 'EOF'
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="UTF-8" />
+              <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+              <title>Namma Nalam — CI Test & Coverage Reports</title>
+              <style>
+                body { font-family: system-ui, -apple-system, sans-serif; max-width: 680px; margin: 48px auto; padding: 0 20px; color: #1c1917; background: #fafaf9; }
+                .card { background: #fff; border: 1px solid #e7e5e4; border-radius: 16px; padding: 24px; margin-top: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+                a.btn { display: inline-block; background: #f97316; color: #fff; text-decoration: none; font-weight: 600; padding: 10px 18px; border-radius: 10px; margin-right: 10px; margin-top: 10px; }
+                a.btn.secondary { background: #1c1917; }
+                p { color: #57534e; line-height: 1.5; }
+              </style>
+            </head>
+            <body>
+              <h1>நம்ம நலம் · CI Test &amp; Coverage Reports</h1>
+              <div class="card">
+                <h2>Latest Automated Verification</h2>
+                <p>Desktop Chrome, Mobile Android (Pixel 7), and Mobile iOS (iPhone 14) end-to-end suite &amp; Istanbul coverage.</p>
+                <a class="btn" href="./playwright-report/">Open Playwright HTML Report</a>
+                <a class="btn secondary" href="./coverage/">Open Code Coverage Report</a>
+              </div>
+            </body>
+          </html>
+          EOF
+
+      - name: Upload Pages artifact for direct report links
+        if: always() && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _pages-site
+
+      - name: Upload Playwright HTML report artifact
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -57,7 +121,7 @@ jobs:
           path: playwright-report/
           retention-days: 14
 
-      - name: Upload Istanbul code coverage report
+      - name: Upload Istanbul code coverage report artifact
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -72,3 +136,46 @@ jobs:
           name: playwright-failure-artifacts
           path: test-results/
           retention-days: 14
+
+  publish-reports:
+    name: Publish Direct Report Links
+    needs: lint-build-and-test
+    if: always() && github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Configure GitHub Pages
+        id: pages
+        continue-on-error: true
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: Deploy reports to GitHub Pages
+        id: deployment
+        if: steps.pages.outcome == 'success'
+        uses: actions/deploy-pages@v4
+
+      - name: Print direct clickable report links
+        if: always()
+        run: |
+          if [ -n "${{ steps.deployment.outputs.page_url }}" ]; then
+            BASE_URL="${{ steps.deployment.outputs.page_url }}"
+            echo "Direct Report Hub: ${BASE_URL}"
+            echo "Playwright Report: ${BASE_URL}playwright-report/"
+            echo "Coverage Report:   ${BASE_URL}coverage/"
+            {
+              echo "## Direct Clickable Report Links"
+              echo "- [Open Reports Hub](${BASE_URL})"
+              echo "- [Playwright HTML Test Report](${BASE_URL}playwright-report/)"
+              echo "- [Istanbul Code Coverage Report](${BASE_URL}coverage/)"
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
+            {
+              echo "## GitHub Pages Not Enabled Yet"
+              echo "Enable **Settings -> Pages -> Source: GitHub Actions** once in this repository to get direct clickable report URLs here."
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
