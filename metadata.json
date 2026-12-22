@@ -1,0 +1,6 @@
+{
+  "name": "நம்ம நலம் - South Indian Meal Planner",
+  "description": "Comprehensive South Indian 7-day meal plans for kids, cholesterol lowering, thyroid, liver & kidney, and gut health with easy recipes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

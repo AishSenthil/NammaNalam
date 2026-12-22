@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">நம்ம நலம்</string>
+    <string name="title_activity_main">நம்ம நலம்</string>
+    <string name="package_name">com.swasthyachef.mealplanner</string>
+    <string name="custom_url_scheme">com.swasthyachef.mealplanner</string>
+</resources>

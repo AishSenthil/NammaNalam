@@ -1,0 +1,15 @@
+{
+	"appId": "com.swasthyachef.mealplanner",
+	"appName": "நம்ம நலம்",
+	"webDir": "dist",
+	"server": {
+		"androidScheme": "https"
+	},
+	"ios": {
+		"contentInset": "automatic"
+	},
+	"android": {
+		"allowMixedContent": false
+	},
+	"packageClassList": []
+}

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f97316" />
+      <stop offset="100%" stop-color="#d97706" />
+    </linearGradient>
+    <linearGradient id="leaf" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#84cc16" />
+      <stop offset="100%" stop-color="#15803d" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)" />
+  <!-- Banana leaf silhouette -->
+  <path d="M116 320 C120 220, 220 158, 396 168 C392 276, 304 360, 144 352 C128 350, 115 338, 116 320 Z" fill="url(#leaf)" opacity="0.95" />
+  <path d="M126 322 Q256 250 388 172" stroke="#dcfce7" stroke-width="6" stroke-linecap="round" fill="none" opacity="0.6" />
+  <!-- Traditional Clay Bowl / Idli Platter -->
+  <path d="M164 276 H348 C348 338, 306 374, 256 374 C206 374, 164 338, 164 276 Z" fill="#fffbeb" />
+  <ellipse cx="256" cy="276" rx="92" ry="18" fill="#fef3c7" />
+  <!-- Steamed Idli & Herbal Garnish -->
+  <ellipse cx="222" cy="264" rx="28" ry="14" fill="#ffffff" stroke="#fde68a" stroke-width="2" />
+  <ellipse cx="288" cy="264" rx="28" ry="14" fill="#ffffff" stroke="#fde68a" stroke-width="2" />
+  <ellipse cx="255" cy="248" rx="30" ry="15" fill="#ffffff" stroke="#fde68a" stroke-width="2" />
+  <!-- Steam wisps -->
+  <path d="M225 210 Q218 192 228 176" stroke="#ffffff" stroke-width="7" stroke-linecap="round" fill="none" opacity="0.85" />
+  <path d="M256 200 Q249 180 259 162" stroke="#ffffff" stroke-width="7" stroke-linecap="round" fill="none" opacity="0.9" />
+  <path d="M287 210 Q280 192 290 176" stroke="#ffffff" stroke-width="7" stroke-linecap="round" fill="none" opacity="0.85" />
+</svg>
