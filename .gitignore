@@ -6,3 +6,8 @@ coverage/
 *.log
 .env*
 !.env.example
+.nyc_output/
+dev-dist/
+playwright-report/
+test-results/
+server.js
